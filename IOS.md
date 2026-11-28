@@ -151,6 +151,9 @@ one, change it in both `capacitor.config.ts` and Xcode before registering it.
 4. **Privacy.**
    - Privacy policy URL: `https://crosswordly.ca/privacy.html` (`public/privacy.html`). Apple
      also requires it to be reachable inside the app; it is linked from the About dialog.
+   - Support URL (version page): `https://crosswordly.ca/support.html` (`public/support.html`),
+     with contact details and an FAQ. Both pages deploy with the website, so check that they
+     load before submitting.
    - App Privacy questionnaire: **Data Not Collected**. Analytics are disabled in the app, and the
      fonts are bundled (`@fontsource/karla`, `@fontsource/kanit`), so the app makes no network
      requests while playing.

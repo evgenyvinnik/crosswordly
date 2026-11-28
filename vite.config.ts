@@ -99,6 +99,9 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff,woff2}'],
+        // Static pages must never be answered with the game's index.html, even by a service worker
+        // that was installed before the page existed. Native builds disable the PWA entirely.
+        navigateFallbackDenylist: [/^\/(privacy|support)\.html$/],
         skipWaiting: true,
       },
     }),

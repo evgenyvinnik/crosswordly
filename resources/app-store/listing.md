@@ -83,12 +83,12 @@ names: guideline 2.3.7 rejects listings that use them.
 
 ### URLs and copyright
 
-| Field              | Value                                                |
-| ------------------ | ---------------------------------------------------- |
-| Support URL        | `https://github.com/evgenyvinnik/crosswordly/issues` |
-| Marketing URL      | `https://crosswordly.ca`                             |
-| Privacy policy URL | `https://crosswordly.ca/privacy.html`                |
-| Copyright          | `2026 Evgeny Vinnik`                                 |
+| Field              | Value                                 |
+| ------------------ | ------------------------------------- |
+| Support URL        | `https://crosswordly.ca/support.html` |
+| Marketing URL      | `https://crosswordly.ca`              |
+| Privacy policy URL | `https://crosswordly.ca/privacy.html` |
+| Copyright          | `2026 Evgeny Vinnik`                  |
 
 ### Screenshots
 
