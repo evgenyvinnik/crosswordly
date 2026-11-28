@@ -168,7 +168,8 @@ Without `keystore.properties`, release builds come out unsigned.
    (United States), **Game**, **Free**.
 3. **App content** (Policy → App content):
    - Privacy policy: `https://crosswordly.ca/privacy.html` (`public/privacy.html`), also linked
-     in the app's About dialog.
+     in the app's About dialog. The support page `https://crosswordly.ca/support.html`
+     (`public/support.html`) can go in the store listing's contact details as the website.
    - Ads: **No**. App access: **all functionality is available without special access**.
    - Data safety: **no data collected and no data shared**. Analytics are off in the app, the
      fonts are bundled, and progress stays on the device, so the app makes no network requests
