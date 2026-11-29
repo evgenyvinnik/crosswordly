@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import thirdPartyNotices from '../../words/ThirdPartyNotices.txt?raw';
 import CloseButton from '../icons/CloseButton';
 
 type AboutDialogProps = {
@@ -8,7 +9,7 @@ type AboutDialogProps = {
 const BACKDROP_STYLE =
   'fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-safe-4';
 const DIALOG_STYLE =
-  'relative w-full max-w-2xl rounded-3xl border border-[#e2e5ea] bg-white p-6 sm:p-10 shadow-2xl';
+  'relative max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#e2e5ea] bg-white p-6 sm:p-10 shadow-2xl';
 const CLOSE_BUTTON_CONTAINER_STYLE = 'absolute right-4 top-4 sm:right-6 sm:top-6';
 
 /**
@@ -59,6 +60,11 @@ const AboutDialog = ({ onClose }: AboutDialogProps) => {
             </a>
             .
           </p>
+
+          <details>
+            <summary className="cursor-pointer text-[#0066cc]">WordNet · Karla · Kanit</summary>
+            <pre lang="en" className="mt-2 whitespace-pre-wrap font-sans text-sm">{thirdPartyNotices}</pre>
+          </details>
 
           <p>
             {/* Absolute URL so the iOS app opens the live page in Safari instead of the bundled copy */}
