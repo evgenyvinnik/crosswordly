@@ -23,6 +23,12 @@
   padding-bottom: calc(--spacing(--value(number)) + env(safe-area-inset-bottom));
 }
 
+/* Short phone screens: the iPhone SE, small Android phones and the outer display of iPhone Duo,
+   which is wider and shorter than other iPhones. The phone layout drops spacing there so the
+   board and the word bank fit on screen together (see `useFittedCellSize` for the board). Tablets
+   and desktops (from `sm`) are never "short": their board already grows to fit the height. */
+@custom-variant short (@media (width < 40rem) and (height < 48rem));
+
 /* Players tap words and cells in quick succession; stop a double tap from zooming the page.
    Pinch zoom still works. */
 html {

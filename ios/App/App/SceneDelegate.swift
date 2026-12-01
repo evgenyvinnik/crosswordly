@@ -29,4 +29,9 @@ class BridgeViewController: CAPBridgeViewController {
     override var prefersStatusBarHidden: Bool {
         true
     }
+
+    /// Plugins that live in this app rather than in an npm package
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(GameCenterPlugin())
+    }
 }

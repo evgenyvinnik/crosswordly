@@ -12,7 +12,7 @@ export const GAME_SCREEN_ACTIONS_STYLE = 'absolute inset-x-2 top-2 z-10 sm:inset
 // portrait, including the 1024px wide 13" iPad, it stacks under the board so the board can grow
 // to the full width instead of being squeezed between the two word columns.
 export const GAME_SCREEN_LAYOUT_STYLE =
-  'mt-6 flex w-full flex-col items-center gap-3 sm:gap-3 lg:landscape:mt-4 lg:landscape:grid lg:landscape:grid-cols-[auto_minmax(0,1fr)_auto] lg:landscape:items-start lg:landscape:justify-center lg:landscape:gap-4';
+  'mt-6 short:mt-3 flex w-full flex-col items-center gap-3 sm:gap-3 lg:landscape:mt-4 lg:landscape:grid lg:landscape:grid-cols-[auto_minmax(0,1fr)_auto] lg:landscape:items-start lg:landscape:justify-center lg:landscape:gap-4';
 
 export const GAME_SCREEN_BOARD_COLUMN_STYLE =
   'order-1 flex w-full max-w-4xl flex-col items-center gap-3 sm:gap-4 lg:landscape:order-none lg:landscape:col-start-2 lg:landscape:row-start-1 lg:landscape:max-w-none';
@@ -41,12 +41,15 @@ export const DIRECTION_CARDS_CONTAINER_STYLE =
 // Cells never grow past --cell-max / --cell-font-max (set by useFittedCellSize), so grids wider
 // than the screen shrink to fit instead of overlapping. From `sm` up, a board that fits the screen
 // height grows to --cell-grow / --cell-grow-font, but never below the default size, so iPads and
-// desktops get a big board. Phones in portrait keep the fixed h-9 cells.
+// desktops get a big board. Phones use 36px (h-9) cells, or --cell-fit / --cell-fit-font when the
+// board and the word bank would not fit the screen height otherwise (short phones such as the
+// outer display of iPhone Duo).
+const PHONE_CELL_STYLE = 'h-(--cell-fit,2.25rem) w-(--cell-fit,2.25rem)';
 const CELL_FIT_STYLE =
-  'max-h-(--cell-max) max-w-(--cell-max) text-[length:min(1.2rem,var(--cell-font-max,1.2rem))] sm:text-[length:min(max(1.55rem,var(--cell-grow-font,0px)),var(--cell-font-max,1.55rem))] md:text-[length:min(max(1.9rem,var(--cell-grow-font,0px)),var(--cell-font-max,1.9rem))]';
-export const CELL_SIZE_STYLE = `h-9 w-9 leading-[1] tracking-[0.06em] sm:h-[max(3rem,var(--cell-grow,0px))] sm:w-[max(3rem,var(--cell-grow,0px))] md:h-[max(3.5rem,var(--cell-grow,0px))] md:w-[max(3.5rem,var(--cell-grow,0px))] ${CELL_FIT_STYLE}`;
+  'max-h-(--cell-max) max-w-(--cell-max) text-[length:min(1.2rem,var(--cell-font-max,1.2rem),var(--cell-fit-font,1.2rem))] sm:text-[length:min(max(1.55rem,var(--cell-grow-font,0px)),var(--cell-font-max,1.55rem))] md:text-[length:min(max(1.9rem,var(--cell-grow-font,0px)),var(--cell-font-max,1.9rem))]';
+export const CELL_SIZE_STYLE = `${PHONE_CELL_STYLE} leading-[1] tracking-[0.06em] sm:h-[max(3rem,var(--cell-grow,0px))] sm:w-[max(3rem,var(--cell-grow,0px))] md:h-[max(3.5rem,var(--cell-grow,0px))] md:w-[max(3.5rem,var(--cell-grow,0px))] ${CELL_FIT_STYLE}`;
 // Grids larger than 7 cells use slightly smaller cells on desktop
-export const LARGE_GRID_CELL_SIZE_STYLE = `h-9 w-9 leading-[1] tracking-[0.06em] sm:h-[max(3rem,var(--cell-grow,0px))] sm:w-[max(3rem,var(--cell-grow,0px))] ${CELL_FIT_STYLE}`;
+export const LARGE_GRID_CELL_SIZE_STYLE = `${PHONE_CELL_STYLE} leading-[1] tracking-[0.06em] sm:h-[max(3rem,var(--cell-grow,0px))] sm:w-[max(3rem,var(--cell-grow,0px))] ${CELL_FIT_STYLE}`;
 export const BASE_PLAYABLE_CELL_STYLE =
   'relative flex items-center justify-center rounded-md border text-center font-semibold uppercase tracking-wide transition-colors duration-200';
 export const CLUE_NUMBER_BADGE_STYLE =

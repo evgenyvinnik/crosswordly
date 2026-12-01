@@ -22,9 +22,11 @@ import './index.css';
 import './i18n/config';
 import { initAnalytics } from './utils/analytics';
 import { installAssetRecoveryHandlers } from './utils/serviceWorkerRecovery';
+import { startGameCenter } from './utils/gameCenter';
 import {
   enableEdgeToEdgeOnIos,
   installBackButtonHandler,
+  installGameLinkHandler,
   isNativeApp,
 } from './utils/nativePlatform';
 
@@ -36,6 +38,8 @@ enableEdgeToEdgeOnIos();
 initAnalytics();
 installAssetRecoveryHandlers();
 installBackButtonHandler();
+installGameLinkHandler();
+void startGameCenter();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

@@ -10,7 +10,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const hasCustomDomain = existsSync(resolve(__dirname, 'CNAME'));
 const deployingToProjectPage = process.env.GITHUB_PAGES === 'true' && !hasCustomDomain;
 const base = deployingToProjectPage ? '/crosswordly/' : '/';
-// The iOS and Android apps (Capacitor) ship their assets in the app bundle, so they need no service worker or manifest
+// The iOS and Android apps (Capacitor) and the Mac app ship their assets in the app bundle, so they need no
+// service worker or manifest
 const isNativeBuild = process.env.CAPACITOR_BUILD === 'true';
 
 export default defineConfig({

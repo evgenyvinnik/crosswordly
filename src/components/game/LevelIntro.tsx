@@ -19,7 +19,8 @@ export default function LevelIntro({ title, description }: LevelIntroProps) {
   return (
     <div className={LEVEL_INTRO_CONTAINER_STYLE}>
       <h1 className={LEVEL_INTRO_HEADING_STYLE}>{title}</h1>
-      <p className="mt-2 text-base text-[#4b4e52]">{description}</p>
+      {/* Short phone screens need the room for the word bank; screen readers still read it */}
+      <p className="mt-2 text-base text-[#4b4e52] short:sr-only">{description}</p>
     </div>
   );
 }

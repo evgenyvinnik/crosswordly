@@ -28,6 +28,21 @@ Fit the Words, Fill the Grid
 
 Alternative: `Crossword-Style Word Puzzles`
 
+## Version 1.1
+
+### What's New (4,000 characters max)
+
+```text
+• Crosswordly is now on the Mac too: the same puzzles in a native window, with full keyboard controls, full screen and trackpad haptics.
+• Short screens, such as the iPhone SE, now fit the whole puzzle: the board shrinks slightly so every word in the bank stays on screen.
+• Layout updates for the newest iPhone displays.
+```
+
+For the macOS version, use the first line only, rephrased as "Crosswordly is now on the Mac: …".
+
+Everything below (promotional text, description, keywords) is unchanged from 1.0, except that the
+"Made for iPhone and iPad" line becomes "Made for iPhone, iPad and Mac" once the Mac app is live.
+
 ## Version 1.0
 
 ### Promotional text (170 characters max, can be changed without review)
@@ -92,12 +107,38 @@ names: guideline 2.3.7 rejects listings that use them.
 
 ### Screenshots
 
-| Display     | Folder                                       |
-| ----------- | -------------------------------------------- |
-| 6.9" iPhone | `resources/app-store/screenshots/iphone-6.9` |
-| 13" iPad    | `resources/app-store/screenshots/ipad-13`    |
+| Display              | Folder                                             |
+| -------------------- | -------------------------------------------------- |
+| 6.9" iPhone          | `resources/app-store/screenshots/iphone-6.9`       |
+| 13" iPad             | `resources/app-store/screenshots/ipad-13`          |
+| iPhone Duo, outer    | `resources/app-store/screenshots/iphone-duo-outer` |
+| iPhone Duo, inner    | `resources/app-store/screenshots/iphone-duo-inner` |
+| Mac (macOS platform) | `resources/app-store/screenshots/mac`              |
+
+The iPhone Duo sets are only required for builds made with the iOS 27.1 SDK, from April 2027.
 
 Upload them in file-name order; the App Store scales them down for smaller devices.
+
+### Creative assets (iOS 27 and iPadOS 27 and later)
+
+Optional artwork for the product page header and the search results, which App Store Connect calls
+creative assets. Upload them under the app's **Asset Library** (or the version page's creative
+assets section). They are reviewed on their own, against the latest version, so they can go in
+without a new build.
+
+| File                                                          | Use                              | Size        | Art safe area             |
+| ------------------------------------------------------------- | -------------------------------- | ----------- | ------------------------- |
+| `resources/app-store/creative-assets/universal-5244x2950.png` | Header and search results (16:9) | 5244 × 2950 | 1402 × 962 at (1921, 660) |
+| `resources/app-store/creative-assets/header-3840x1646.png`    | Product page header only (21:9)  | 3840 × 1646 | 1646 × 661 at (1097, 493) |
+| `resources/app-store/creative-assets/search-3840x2560.png`    | Search results only (3:2)        | 3840 × 2560 | 2168 × 1030 at (836, 765) |
+
+Upload the universal asset and tick "Use header asset in search results", or upload the header and
+search assets separately. All three show the same scene: a board from the game (GUESS and RHYME
+across, GAMER, ENTRY and SOLVE down) with ENTRY being dropped into place, the word bank either
+side and loose tiles around it. The board stays inside each placement's art safe area. There is no
+text, so nothing needs translating, and no alpha channel, which App Store Connect rejects.
+Regenerate them with `node scripts/generateCreativeAssets.mjs` (add `--guides=<dir>` for copies
+with the safe area outlined).
 
 ### App Review Information
 
@@ -113,6 +154,35 @@ How to play: tap a word in the word bank, then tap a highlighted row or column o
 Native features: haptic feedback when words are selected, placed or rejected; the iOS share sheet for sharing a puzzle link or saving an image of the solved grid; and layouts made for iPhone and iPad, including every iPad orientation, Split View and Stage Manager.
 
 The app collects no data and has no ads, in-app purchases or analytics.
+```
+
+### Reply to Guideline 2.1 (Information Needed), rejection of 1.0 (2)
+
+On Nov 30, 2026 App Review rejected 1.0 (2) under Guideline 2.1, Information Needed, and asked
+for a screen recording plus five answers in the Notes field. Replace the Notes above with the block
+below, attach the recording (App Review Information → Attachment, or a link in the notes), then
+Resubmit to App Review. The notes were saved in App Store Connect on Dec 1, 2026; the recording is
+still to be attached.
+
+The recording must be made on a physical device on the latest iOS, start at launch, and show the
+usual flow. Record with Control Center → Screen Recording on an iPhone (about 1–2 minutes): launch,
+the tutorial, the level list, a puzzle solved by tapping and by dragging (including a word that
+bounces back), the completion dialog with Share and Download, Statistics, and the About screen.
+
+```text
+Crosswordly is a single-player word puzzle game. No account or sign-in is needed.
+
+1. Screen recording: attached. It was recorded on an iPhone running the latest iOS and starts at launch. It shows the tutorial, the level list, solving a puzzle by tapping and by dragging words (including a word that does not fit and bounces back), the completion screen with Share and Download, Statistics and the About screen. The app has no account registration, login, user-generated content or paid content.
+
+2. Purpose and audience: a relaxing word puzzle for teens and adults who enjoy crosswords and building their vocabulary. Instead of clues, each puzzle gives a bank of 16 five-letter words, and the player works out which of them fit together where the letters cross. Every placed word shows its definition, so each solve teaches new words.
+
+3. How to use it: open the app. The first level is a guided tutorial: place START in the across slot and GAMER in the down slot. The level list opens next; tap any puzzle. Tap a word in the word bank, then tap a highlighted row or column to place it, or press and hold a word to drag it. A word that does not fit bounces back. Fill every slot to solve the puzzle. No login, setup or sample files are needed.
+
+4. External services: none. All puzzles, definitions, fonts and images are bundled in the app, it works fully offline and it makes no network requests. There are no ads, analytics, accounts, payments or AI services. Share uses the system share sheet, and the privacy policy and support links open in Safari.
+
+5. Regional differences: none. The app works the same in every region. The menus are translated into 12 languages; all puzzles use English words.
+
+6. Third-party material: the word definitions include material from WordNet 3.0 by Princeton University, used under the WordNet license, which allows use and distribution with its copyright notice. The notice is shown in the app's About screen. The puzzles and artwork are original.
 ```
 
 ## App Privacy
@@ -131,3 +201,18 @@ doesn't record where the definitions came from.
 - If they came from a dictionary such as WordNet: answer **Yes**, then confirm you have the
   rights. WordNet's licence allows this as long as its copyright notice is included, for example
   on the About screen.
+
+## macOS platform
+
+The Mac app shares this record (same bundle ID, universal purchase); see [MAC.md](../../MAC.md).
+Add the macOS platform in App Store Connect, then fill its version page:
+
+- **Screenshots:** `resources/app-store/screenshots/mac` (2880 × 1800).
+- **Description, keywords, URLs, promotional text:** as for iOS, with "Made for iPhone, iPad and
+  Mac; on the Mac it runs in a resizable window and full screen, with keyboard controls" in place of
+  the iPhone and iPad line.
+- **App Review notes:** as for iOS, plus: "On the Mac, Crosswordly is the same game in a native
+  window. Share opens the macOS share menu and Download opens a Save dialog. The app is sandboxed;
+  the outgoing network entitlement is only there because WebKit's own processes need it, and the
+  game makes no network requests."
+- **Category, age rating, privacy:** shared with iOS (Games → Word, 4+, Data Not Collected).

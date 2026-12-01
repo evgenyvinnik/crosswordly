@@ -11,6 +11,10 @@
  * captures/ipad) simulator. Each device renders the same four panels at its store size. The
  * crops cut the iOS status bar, so the Google Play phone set reuses the iPhone captures: the game
  * itself looks the same on Android.
+ *
+ * The Mac and iPhone Duo captures (captures/mac, captures/duo-outer, captures/duo-inner) come from
+ * `node scripts/captureWebScreenshots.mjs`, which plays the same scenes in WebKit at each device's
+ * size. The Mac panels are landscape and frame the capture in a Mac window.
  */
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
@@ -103,6 +107,85 @@ const DEVICES = [
     },
   },
   {
+    // iPhone Duo outer display, portrait. Required from April 2027 for builds made with the
+    // iOS 27.1 SDK or later.
+    name: 'iphone-duo-outer',
+    captures: 'duo-outer',
+    width: 1398,
+    height: 2034,
+    layout: {
+      brandY: 78,
+      brandSize: 30,
+      barY: 158,
+      titleY: 206,
+      titleSize: 74,
+      subY: 420,
+      subSize: 28,
+      frameY: 506,
+      frameWidth: 960,
+      taglineY: 1962,
+      taglineSize: 22,
+    },
+    crops: {
+      '01-gameplay.png': [0, 2034],
+      '02-connections.png': [0, 2034],
+      '03-levels.png': [0, 2034],
+      '04-complete.png': [0, 2034],
+    },
+  },
+  {
+    // iPhone Duo inner display, portrait
+    name: 'iphone-duo-inner',
+    captures: 'duo-inner',
+    width: 2007,
+    height: 2853,
+    layout: {
+      brandY: 104,
+      brandSize: 42,
+      barY: 214,
+      titleY: 282,
+      titleSize: 110,
+      subY: 594,
+      subSize: 40,
+      frameY: 726,
+      frameWidth: 1370,
+      taglineY: 2752,
+      taglineSize: 30,
+    },
+    crops: {
+      '01-gameplay.png': [0, 2853],
+      '02-connections.png': [0, 2853],
+      '03-levels.png': [0, 2853],
+      '04-complete.png': [0, 2853],
+    },
+  },
+  {
+    // Mac App Store: 16:10. The title goes on one line and the capture sits in a Mac window.
+    name: 'mac',
+    captures: 'mac',
+    width: 2880,
+    height: 1800,
+    layout: {
+      window: true,
+      brandY: 74,
+      brandSize: 32,
+      barY: 146,
+      titleY: 190,
+      titleSize: 92,
+      subY: 316,
+      subSize: 36,
+      frameY: 400,
+      frameWidth: 1960,
+      taglineY: null,
+    },
+    crops: {
+      '01-gameplay.png': [0, 1800],
+      '02-connections.png': [0, 1800],
+      '03-levels.png': [0, 1800],
+      '04-complete.png': [0, 1800],
+    },
+  },
+  {
     // Google Play phones: 9:16, and the long side may be at most twice the short side, which
     // rules out the iPhone size
     name: 'play-phone',
@@ -169,14 +252,29 @@ const renderHtml = (device, panel, background, shot) => {
   .frame img { display: block; width: ${l.frameWidth}px; border-radius: ${l.frameWidth * 0.018}px; }
   .tagline { top: ${l.taglineY}px; font-size: ${l.taglineSize}px; font-weight: 500;
     letter-spacing: ${l.taglineSize * 0.22}px; color: #30392d; }
+  /* Mac: the capture is the window's content, under a title bar like the app's */
+  .frame.window { padding: 0; border-radius: ${l.frameWidth * 0.008}px; overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.12); }
+  .frame.window img { border-radius: 0; }
+  .titlebar { position: relative; height: ${l.frameWidth * 0.02}px; background: #f6f5f0;
+    display: flex; align-items: center; gap: ${l.frameWidth * 0.0042}px;
+    padding-left: ${l.frameWidth * 0.0068}px; }
+  .titlebar i { width: ${l.frameWidth * 0.0062}px; height: ${l.frameWidth * 0.0062}px;
+    border-radius: 50%; }
+  .titlebar span { position: absolute; left: 0; right: 0; font-size: ${l.frameWidth * 0.0068}px;
+    font-weight: 700; color: #4b4e52; }
 </style></head>
 <body>
   <div class="abs brand">CROSSWORDLY</div>
   <div class="abs bar"></div>
-  <div class="abs title">${escapeHtml(panel.title[0])}<br><span>${escapeHtml(panel.title[1])}</span></div>
+  <div class="abs title">${escapeHtml(panel.title[0])}${l.window ? ' ' : '<br>'}<span>${escapeHtml(panel.title[1])}</span></div>
   <div class="abs sub">${escapeHtml(panel.sub)}</div>
-  <div class="abs frame"><img src="${shot}"></div>
-  <div class="abs tagline">A FRESH FIT FOR WORD LOVERS</div>
+  ${
+    l.window
+      ? `<div class="abs frame window"><div class="titlebar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Crosswordly</span></div><img src="${shot}"></div>`
+      : `<div class="abs frame"><img src="${shot}"></div>`
+  }
+  ${l.taglineY === null ? '' : '<div class="abs tagline">A FRESH FIT FOR WORD LOVERS</div>'}
 </body></html>`;
 };
 
