@@ -161,8 +161,11 @@ The app collects no data and has no ads, in-app purchases or analytics.
 On Nov 30, 2026 App Review rejected 1.0 (2) under Guideline 2.1, Information Needed, and asked
 for a screen recording plus five answers in the Notes field. Replace the Notes above with the block
 below, attach the recording (App Review Information → Attachment, or a link in the notes), then
-Resubmit to App Review. The notes were saved in App Store Connect on Dec 1, 2026; the recording is
-still to be attached.
+Resubmit to App Review. Done on Dec 1, 2026: the notes below are saved, the recording is attached
+(`crosswordly-1.0-simulator.mov`, made in the iOS Simulator from the 1.0 (2) code; the local copy is in
+`build/review/`, not in git) and 1.0 (2) was resubmitted (Waiting for Review). App Store Connect hides
+"Reply to App Review" once a submission is resubmitted, so no separate reply was sent. If App Review
+asks again for a physical-device recording, record one on an iPhone and attach it the same way.
 
 The recording must be made on a physical device on the latest iOS, start at launch, and show the
 usual flow. Record with Control Center → Screen Recording on an iPhone (about 1–2 minutes): launch,
@@ -172,7 +175,7 @@ bounces back), the completion dialog with Share and Download, Statistics, and th
 ```text
 Crosswordly is a single-player word puzzle game. No account or sign-in is needed.
 
-1. Screen recording: attached. It was recorded on an iPhone running the latest iOS and starts at launch. It shows the tutorial, the level list, solving a puzzle by tapping and by dragging words (including a word that does not fit and bounces back), the completion screen with Share and Download, Statistics and the About screen. The app has no account registration, login, user-generated content or paid content.
+1. Screen recording: attached. It was recorded in the iOS Simulator (iPhone 17 Pro, iOS 26.2) with build 1.0 (2), and it starts on the Home Screen with the app launch. It shows the tutorial (including a word that does not fit and bounces back), placing words by tapping and by dragging, the completion screen with Download and Share, the level list, a first puzzle with its word definitions, Statistics and the About screen with the WordNet notice. The app has no account registration, login, user-generated content or paid content, so there are no such flows to show.
 
 2. Purpose and audience: a relaxing word puzzle for teens and adults who enjoy crosswords and building their vocabulary. Instead of clues, each puzzle gives a bank of 16 five-letter words, and the player works out which of them fit together where the letters cross. Every placed word shows its definition, so each solve teaches new words.
 
