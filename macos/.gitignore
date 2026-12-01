@@ -1,0 +1,5 @@
+# Web build copied in by `npm run build:mac`
+Crosswordly/public
+build
+DerivedData
+xcuserdata

@@ -5,6 +5,8 @@ import GameField, { type GameLevel } from './GameField';
 import DirectionCard from './DirectionCard';
 import { encodePuzzleSolution } from '../../utils/puzzleEncoder';
 import { trackPuzzleShare } from '../../utils/analytics';
+import { reportPuzzleShared } from '../../utils/gameCenter';
+import { usePuzzleSolvedSignal } from '../../hooks/usePuzzleSolvedSignal';
 import {
   PUBLIC_SITE_URL,
   isNativeApp,
@@ -63,6 +65,8 @@ const GameCompletionModal = ({
   const puzzleRef = useRef<HTMLDivElement>(null);
   const downloadPuzzleRef = useRef<HTMLDivElement>(null);
   const [showCopiedMessage, setShowCopiedMessage] = useState(false);
+  // The modal only shows once the level is solved
+  usePuzzleSolvedSignal(true);
 
   const getPlacementKey = (placementId: string | number) => placementId.toString();
 
@@ -151,6 +155,7 @@ const GameCompletionModal = ({
       try {
         await shareLinkNatively(shareUrl, t('crossword.challenge'));
         trackPuzzleShare(baseLevelId, 'copy');
+        reportPuzzleShared();
       } catch {
         // The player dismissed the share sheet
       }

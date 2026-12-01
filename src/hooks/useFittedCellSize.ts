@@ -4,6 +4,10 @@ import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'r
 const CELL_FONT_RATIO = 0.55;
 /** Largest cell a board grows to on tablets and desktops. */
 const MAX_GROWN_CELL_PX = 88;
+/** Phone cell size (`h-9`), used whenever the board and the word bank fit the screen height. */
+const PHONE_CELL_PX = 36;
+/** Smallest cell a phone board shrinks to on short screens; below this the page scrolls. */
+const MIN_PHONE_CELL_PX = 28;
 /** Space left free under the board, or under whatever has to stay on screen with it. */
 const BOTTOM_MARGIN_PX = 24;
 
@@ -66,7 +70,10 @@ const getSafeAreaBottom = () => {
  * With `heightFit`, it also sets `--cell-grow` and `--cell-grow-font`: the largest cell that
  * still fits the width, the screen height and `MAX_GROWN_CELL_PX`. From the `sm` breakpoint the
  * cell size classes grow to it, but never below their default size, so on iPads and desktops the
- * board uses the space instead of looking like a phone layout. Phones in portrait are unaffected.
+ * board uses the space instead of looking like a phone layout. Below `sm`, where the word bank is
+ * stacked under the board, it sets `--cell-fit` and `--cell-fit-font` instead when the 36px phone
+ * cells would push the bank off a short screen (iPhone SE, the outer display of iPhone Duo): the
+ * cells shrink as far as `MIN_PHONE_CELL_PX` so the board and the bank fit together.
  *
  * @param boardRef - Reference to the grid element; its padding, border and gaps are accounted for
  * @param columns - Number of grid columns
@@ -78,7 +85,11 @@ export function useFittedCellSize(
   columns: number,
   heightFit?: HeightFit,
 ) {
-  const [size, setSize] = useState<{ max: number; grow: number | null } | null>(null);
+  const [size, setSize] = useState<{
+    max: number;
+    grow: number | null;
+    fit: number | null;
+  } | null>(null);
   const rows = heightFit?.rows;
   const layoutRef = heightFit?.layoutRef;
 
@@ -101,6 +112,7 @@ export function useFittedCellSize(
       const max = Math.floor((container.clientWidth - chromeX - gapX * (columns - 1)) / columns);
 
       let grow: number | null = null;
+      let fit: number | null = null;
       if (rows && layout) {
         const chromeY =
           parseFloat(style.paddingTop) +
@@ -119,10 +131,17 @@ export function useFittedCellSize(
           BOTTOM_MARGIN_PX;
         const heightFitPx = Math.floor((available - chromeY - gapY * (rows - 1)) / rows);
         grow = Math.max(0, Math.min(max, heightFitPx, MAX_GROWN_CELL_PX));
+        // Phones shrink their cells instead when the board and the word bank stacked under it
+        // would not fit on screen
+        if (heightFitPx < PHONE_CELL_PX) {
+          fit = Math.max(MIN_PHONE_CELL_PX, heightFitPx);
+        }
       }
 
       setSize((previous) =>
-        previous?.max === max && previous.grow === grow ? previous : { max, grow },
+        previous?.max === max && previous.grow === grow && previous.fit === fit
+          ? previous
+          : { max, grow, fit },
       );
     };
 
@@ -170,6 +189,10 @@ export function useFittedCellSize(
     ...(size.grow !== null && {
       '--cell-grow': `${size.grow}px`,
       '--cell-grow-font': `${Math.floor(size.grow * CELL_FONT_RATIO)}px`,
+    }),
+    ...(size.fit !== null && {
+      '--cell-fit': `${size.fit}px`,
+      '--cell-fit-font': `${Math.floor(size.fit * CELL_FONT_RATIO)}px`,
     }),
   } as CSSProperties;
 }

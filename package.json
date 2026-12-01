@@ -21,7 +21,10 @@
     "build:android": "tsc -b && cross-env CAPACITOR_BUILD=true vite build && cap sync android",
     "android:open": "cap open android",
     "android:run": "npm run build:android && cap run android",
-    "android:bundle": "npm run build:android && cd android && ./gradlew bundleRelease"
+    "android:bundle": "npm run build:android && cd android && ./gradlew bundleRelease",
+    "build:mac": "tsc -b && cross-env CAPACITOR_BUILD=true vite build && rm -rf macos/Crosswordly/public && cp -R dist macos/Crosswordly/public",
+    "mac:open": "open macos/Crosswordly.xcodeproj",
+    "mac:run": "npm run build:mac && xcodebuild -project macos/Crosswordly.xcodeproj -scheme Crosswordly -configuration Debug -derivedDataPath macos/build DEVELOPMENT_TEAM=$APPLE_TEAM_ID -allowProvisioningUpdates -quiet build && open macos/build/Build/Products/Debug/Crosswordly.app"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

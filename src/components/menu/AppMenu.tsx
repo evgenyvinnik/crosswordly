@@ -1,10 +1,16 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import MenuIcon from '../icons/MenuIcon';
 import SettingsIcon from '../icons/SettingsIcon';
 import PodiumIcon from '../icons/PodiumIcon';
 import InfoIcon from '../icons/InfoIcon';
 import CloseIcon from '../icons/CloseIcon';
+import TrophyIcon from '../icons/TrophyIcon';
+import {
+  getGameCenterSignedIn,
+  showGameCenter,
+  subscribeGameCenterSignIn,
+} from '../../utils/gameCenter';
 import { useCloseOnBack } from '../../hooks/useCloseOnBack';
 
 type AppMenuProps = {
@@ -74,6 +80,13 @@ const AppMenu = ({ onOpenSettings, onOpenStats, onOpenAbout }: AppMenuProps) => 
     };
   }, [isOpen]);
 
+  // Only once signed in: the dashboard cannot open otherwise
+  const isGameCenterSignedIn = useSyncExternalStore(
+    subscribeGameCenterSignIn,
+    getGameCenterSignedIn,
+    () => false,
+  );
+
   const selectAndClose = (action: () => void) => {
     action();
     setIsOpen(false);
@@ -116,6 +129,16 @@ const AppMenu = ({ onOpenSettings, onOpenStats, onOpenAbout }: AppMenuProps) => 
             <PodiumIcon className="h-4 w-4 sm:h-7 sm:w-7" />
             {t('menu.stats')}
           </button>
+          {isGameCenterSignedIn ? (
+            <button
+              type="button"
+              className={MENU_ITEM_STYLE}
+              onClick={() => selectAndClose(showGameCenter)}
+            >
+              <TrophyIcon className="h-4 w-4 sm:h-7 sm:w-7" />
+              {t('menu.gameCenter')}
+            </button>
+          ) : null}
           <button
             type="button"
             className={MENU_ITEM_STYLE}
@@ -158,6 +181,16 @@ const AppMenu = ({ onOpenSettings, onOpenStats, onOpenAbout }: AppMenuProps) => 
                 <PodiumIcon className="h-7 w-7" />
                 {t('menu.stats')}
               </button>
+              {isGameCenterSignedIn ? (
+                <button
+                  type="button"
+                  className={MOBILE_MENU_ITEM_STYLE}
+                  onClick={() => selectAndClose(showGameCenter)}
+                >
+                  <TrophyIcon className="h-7 w-7" />
+                  {t('menu.gameCenter')}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={MOBILE_MENU_ITEM_STYLE}

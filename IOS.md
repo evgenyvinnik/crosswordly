@@ -2,7 +2,8 @@
 
 The iOS app is the existing React game wrapped in a native shell with
 [Capacitor 8](https://capacitorjs.com/). There is one codebase: every level, language and fix
-in `src/` ships to the website, this app and the [Android app](ANDROID.md).
+in `src/` ships to the website, this app, the [Android app](ANDROID.md) and the
+[Mac app](MAC.md).
 
 ## How the app differs from the website
 
@@ -92,6 +93,34 @@ How the layout adapts (`src/styles/gameStyles.ts`, `src/hooks/useFittedCellSize.
 - **Short screens:** the Statistics dialog is taller than an iPad mini in landscape, so it scrolls
   instead of losing its top and close button.
 
+## iPhone Duo
+
+iPhone Duo has a small outer display, wider and shorter than other iPhones (466 × 678 points), and
+a large inner one (669 × 951 points in portrait). The web layout covers both:
+
+- **Inner display:** at 669 points wide it gets the iPad layout: the board grows until the board
+  and the whole word bank fill the height (about 56-point cells), with the bank under the board.
+- **Outer display and other short phones** (narrower than 640 and shorter than 768 points, such as
+  the iPhone SE): the `short` variant in `src/index.css` hides the level description (screen
+  readers still read it) and tightens the spacing, and `useFittedCellSize` shrinks the board's
+  cells from 36 down to at most 28 points so the board and all 16 words fit on screen together.
+  Taller phones keep 36-point cells.
+- Folding and unfolding only resizes the web view, so a puzzle in progress carries on unchanged.
+
+The app is still built with Xcode 26, so on iPhone Duo it runs in compatibility mode: an
+iPhone-sized window that keeps clear of the camera and status bar. To use the whole of both
+displays, build with Xcode 27.1 or later (the iOS 27.1 SDK); nothing else in the project needs to
+change. iPhone stays portrait only, which iPhone Duo respects. Check it in Xcode 27.1's iPhone Duo
+simulator, closed, half open and open, before shipping a build made with that SDK.
+
+Builds made with the iOS 27.1 SDK need iPhone Duo screenshots from April 2027. Both sets are ready:
+`resources/app-store/screenshots/iphone-duo-outer` (1398 × 2034) and
+`resources/app-store/screenshots/iphone-duo-inner` (2007 × 2853). There is no Duo simulator in
+Xcode 26, so their captures come from the same build rendered in WebKit at the Duo sizes:
+`node scripts/captureWebScreenshots.mjs duo-outer duo-inner`, then
+`node scripts/generateAppStoreScreenshots.mjs iphone-duo-outer iphone-duo-inner`. Replace them with
+simulator captures once you have Xcode 27.
+
 The launch screen is a plain `#f6f5f0` image scaled to fill (`LaunchScreen.storyboard`), and the
 single 1024 × 1024 universal app icon covers iPad, so neither needs iPad-specific artwork.
 
@@ -129,7 +158,7 @@ node scripts/generateIosAssets.mjs
 | ----------------- | ---------------------------------------- | --------------------------------------------------- |
 | Bundle ID         | `ca.crosswordly.app`                     | `capacitor.config.ts` and Xcode target → General    |
 | Display name      | Crosswordly                              | `ios/App/App/Info.plist` (`CFBundleDisplayName`)    |
-| Version / build   | 1.0 (1)                                  | Xcode target → General → Identity                   |
+| Version / build   | 1.1 (3)                                  | Xcode target → General → Identity                   |
 | Minimum iOS       | 15.0                                     | Xcode target → General → Minimum Deployments        |
 | Devices           | iPhone and iPad                          | Xcode target → General → Supported Destinations     |
 | Languages         | en es ru pt fr de zh-Hans ja ko hi ar he | `Info.plist` (`CFBundleLocalizations`)              |
@@ -167,13 +196,16 @@ one, change it in both `capacitor.config.ts` and Xcode before registering it.
    mid-drag on Apex Peak, a word mid-drag on Celestial Column, the level list, and the Celestial
    Column completion modal. After replacing a capture, run
    `node scripts/generateAppStoreScreenshots.mjs`; it skips any capture that is missing.
-7. **Archive and upload.** `npm run build:ios`, then in Xcode choose the destination
+7. **Creative assets (optional, iOS 27 and later).** The product page header and search results
+   artwork is in `resources/app-store/creative-assets`; see "Creative assets" in
+   `resources/app-store/listing.md`.
+8. **Archive and upload.** `npm run build:ios`, then in Xcode choose the destination
    **Any iOS Device (arm64)** → Product → Archive → Distribute App → App Store Connect.
    Bump the build number (target → General → Build) for every upload.
-8. **TestFlight.** Install the build on a real device, play a level end to end, try Share and
+9. **TestFlight.** Install the build on a real device, play a level end to end, try Share and
    Download, and switch the iPhone language to check a right-to-left language.
-9. **Submit for review** with notes explaining that the game is fully playable offline and
-   that progress is stored locally.
+10. **Submit for review** with notes explaining that the game is fully playable offline and
+    that progress is stored locally.
 
 ## Known gaps and review risks
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useCloseOnBack } from '../../hooks/useCloseOnBack';
+import { usePuzzleSolvedSignal } from '../../hooks/usePuzzleSolvedSignal';
 
 interface CrosswordCompletionDialogProps {
   isComplete: boolean;
@@ -23,6 +24,7 @@ export function CrosswordCompletionDialog({
 }: CrosswordCompletionDialogProps) {
   const { t } = useTranslation();
   useCloseOnBack(isComplete, onExit);
+  usePuzzleSolvedSignal(isComplete);
 
   if (!isComplete) return null;
 
