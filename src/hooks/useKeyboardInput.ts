@@ -1,6 +1,16 @@
 import { useEffect, useState, useCallback } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { getCellKey } from '../utils/gridUtils';
 import type { GameLevelWord } from '../components/game/GameField';
+
+/**
+ * Setters handed to `onWordComplete`, so the callback can change the typed letters even though it
+ * is created before this hook returns them.
+ */
+export type KeyboardInputControls = {
+  setTypedLetters: Dispatch<SetStateAction<Record<string, string>>>;
+  setCurrentLetterIndex: Dispatch<SetStateAction<number>>;
+};
 
 const isAlphaKey = (key: string) => key.length === 1 && /[a-zA-Z]/.test(key);
 
@@ -10,21 +20,28 @@ const isAlphaKey = (key: string) => key.length === 1 && /[a-zA-Z]/.test(key);
  *
  * @param selectedWord - The currently selected word on the grid
  * @param puzzleLevel - The current puzzle level data
- * @param onWordComplete - Callback triggered when a word is fully typed
+ * @param onWordComplete - Callback triggered when a word is fully typed, with the typed letters and
+ *   setters for this hook's state
  * @returns Object containing typed letters and the current letter index
  */
 export function useKeyboardInput(
   selectedWord: GameLevelWord | null,
   puzzleLevel: { words: GameLevelWord[] } | null,
-  onWordComplete: (word: GameLevelWord, letters: Record<string, string>) => void,
+  onWordComplete: (
+    word: GameLevelWord,
+    letters: Record<string, string>,
+    controls: KeyboardInputControls,
+  ) => void,
 ) {
   const [typedLetters, setTypedLetters] = useState<Record<string, string>>({});
   const [currentLetterIndex, setCurrentLetterIndex] = useState(0);
 
   // Reset current letter index when word changes
-  useEffect(() => {
+  const [prevSelectedWord, setPrevSelectedWord] = useState(selectedWord);
+  if (selectedWord !== prevSelectedWord) {
+    setPrevSelectedWord(selectedWord);
     setCurrentLetterIndex(0);
-  }, [selectedWord]);
+  }
 
   const handleBackspaceKey = useCallback(
     (event: KeyboardEvent) => {
@@ -79,7 +96,7 @@ export function useKeyboardInput(
 
         if (nextIndex >= selectedWord.word.length) {
           setTimeout(() => {
-            onWordComplete(selectedWord, updated);
+            onWordComplete(selectedWord, updated, { setTypedLetters, setCurrentLetterIndex });
           }, 100);
         }
 

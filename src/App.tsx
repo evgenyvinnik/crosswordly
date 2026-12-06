@@ -146,12 +146,6 @@ export default function App() {
     }));
   };
 
-  useEffect(() => {
-    if (!isSplashComplete) {
-      setHasSplashExited(false);
-    }
-  }, [isSplashComplete]);
-
   const splashSpring = useSpring({
     opacity: isSplashComplete ? 0 : 1,
     config: { tension: 240, friction: 30 },

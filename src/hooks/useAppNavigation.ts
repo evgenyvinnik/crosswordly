@@ -58,9 +58,16 @@ export const useAppNavigation = ({
     }
   }, [hasSplashExited, homeShowsLevels, location, currentLang, navigate]);
 
-  // Handle URL-based level selection and routing
-  useEffect(() => {
-    if (!hasSplashExited) return;
+  // Handle URL-based level selection and routing. This adjusts state during render whenever the
+  // route changes, like the home decision above; App's handlers also set the screen when they
+  // navigate. The route is remembered as a string because React Compiler treats
+  // `window.location` as a constant and would cache an object holding it.
+  const routeKey = `${location}|${levelId ?? ''}|${homeShowsLevels}`;
+  const [syncedRouteKey, setSyncedRouteKey] = useState<string | null>(null);
+  const [syncedBaseLevels, setSyncedBaseLevels] = useState(baseLevels);
+  if (hasSplashExited && (routeKey !== syncedRouteKey || baseLevels !== syncedBaseLevels)) {
+    setSyncedRouteKey(routeKey);
+    setSyncedBaseLevels(baseLevels);
 
     // Check if we're on the levels route
     const isLevelsRoute = location.includes('/levels');
@@ -68,10 +75,7 @@ export const useAppNavigation = ({
     if (isLevelsRoute) {
       setActiveScreen('levels');
       setSelectedLevel(null);
-      return;
-    }
-
-    if (levelId) {
+    } else if (levelId) {
       const level = baseLevels.find((l) => l.id === levelId);
       if (level) {
         if (levelId === 'tutorial') {
@@ -91,7 +95,7 @@ export const useAppNavigation = ({
         setActiveScreen('tutorial');
       }
     }
-  }, [levelId, baseLevels, hasSplashExited, location, homeShowsLevels]);
+  }
 
   return {
     activeScreen,
