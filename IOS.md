@@ -158,7 +158,7 @@ node scripts/generateIosAssets.mjs
 | ----------------- | ---------------------------------------- | --------------------------------------------------- |
 | Bundle ID         | `ca.crosswordly.app`                     | `capacitor.config.ts` and Xcode target → General    |
 | Display name      | Crosswordly                              | `ios/App/App/Info.plist` (`CFBundleDisplayName`)    |
-| Version / build   | 1.1 (3)                                  | Xcode target → General → Identity                   |
+| Version / build   | 1.1 (4)                                  | Xcode target → General → Identity                   |
 | Minimum iOS       | 15.0                                     | Xcode target → General → Minimum Deployments        |
 | Devices           | iPhone and iPad                          | Xcode target → General → Supported Destinations     |
 | Languages         | en es ru pt fr de zh-Hans ja ko hi ar he | `Info.plist` (`CFBundleLocalizations`)              |
