@@ -17,7 +17,7 @@ import { GUESS_WORDS } from '../../words/words';
 import { getCellKey } from '../../utils/gridUtils';
 import DirectionCard from '../game/DirectionCard';
 import { useConfettiOnComplete } from '../../hooks/useConfetti';
-import { useKeyboardInput } from '../../hooks/useKeyboardInput';
+import { useKeyboardInput, type KeyboardInputControls } from '../../hooks/useKeyboardInput';
 import { CrosswordBoard } from './CrosswordBoard';
 import { CrosswordCompletionDialog } from './CrosswordCompletionDialog';
 import {
@@ -26,6 +26,121 @@ import {
   getProtectedLetters,
   clearIncorrectWord,
 } from '../../utils/crosswordValidation';
+
+type CrosswordErrorKey =
+  | 'crossword.noPuzzleData'
+  | 'crossword.invalidLink'
+  | 'crossword.couldNotCreate'
+  | 'crossword.invalidConfig';
+
+type CrosswordPuzzle =
+  | { level: GameLevel; errorKey: null; sourceLevelId: string }
+  | { level: null; errorKey: CrosswordErrorKey; sourceLevelId?: undefined };
+
+/**
+ * Builds the crossword level that a shared solution hash describes
+ */
+function buildCrosswordPuzzle(solutionHash: string | undefined): CrosswordPuzzle {
+  if (!solutionHash) {
+    return { level: null, errorKey: 'crossword.noPuzzleData' };
+  }
+
+  const solution = decodePuzzleSolution(solutionHash);
+  if (!solution) {
+    return { level: null, errorKey: 'crossword.invalidLink' };
+  }
+
+  // Find the base level
+  let baseLevel = solution.levelId
+    ? LEVEL_DEFINITIONS.find((def) => def.id === solution.levelId)
+    : null;
+
+  if (!baseLevel) {
+    baseLevel = LEVEL_DEFINITIONS.find((def) => def.id === 'tutorial');
+  }
+
+  if (!baseLevel) {
+    return { level: null, errorKey: 'crossword.couldNotCreate' };
+  }
+
+  // Validate word counts
+  const expectedAcross = baseLevel.puzzle.words.filter((w) => w.direction === 'across').length;
+  const expectedDown = baseLevel.puzzle.words.filter((w) => w.direction === 'down').length;
+
+  if (solution.across.length !== expectedAcross || solution.down.length !== expectedDown) {
+    return { level: null, errorKey: 'crossword.invalidConfig' };
+  }
+
+  // Create crossword level with clues
+  const acrossWords = solution.across;
+  const downWords = solution.down;
+
+  // Sort words by clueNumber to match encoding order
+  const sortByClueNumber = (words: typeof baseLevel.puzzle.words) =>
+    words.sort((a, b) => {
+      const aNum = a.clueNumber ?? Number.MAX_SAFE_INTEGER;
+      const bNum = b.clueNumber ?? Number.MAX_SAFE_INTEGER;
+      if (aNum !== bNum) return aNum - bNum;
+      return a.id.toString().localeCompare(b.id.toString());
+    });
+
+  const sortedAcrossWords = sortByClueNumber(
+    baseLevel.puzzle.words.filter((w) => w.direction === 'across'),
+  );
+  const sortedDownWords = sortByClueNumber(
+    baseLevel.puzzle.words.filter((w) => w.direction === 'down'),
+  );
+
+  const customLevel: GameLevel = {
+    ...baseLevel.puzzle,
+    id: baseLevel.id, // Keep the original level ID for proper identification
+    name: `Crossword: ${baseLevel.title}`,
+    words: baseLevel.puzzle.words.map((levelWord) => {
+      const sortedWords = levelWord.direction === 'across' ? sortedAcrossWords : sortedDownWords;
+      const directionWords = levelWord.direction === 'across' ? acrossWords : downWords;
+      const directionIndex = sortedWords.indexOf(levelWord);
+
+      const sharedWord = directionWords[directionIndex];
+
+      // Validate word length matches the grid position
+      if (sharedWord && sharedWord.length !== levelWord.word.length) {
+        console.error(
+          `Word length mismatch: ${sharedWord} (${sharedWord.length}) vs ${levelWord.word} (${levelWord.word.length})`,
+        );
+      }
+
+      const wordLookup = sharedWord ? sharedWord.toLowerCase() : '';
+      const definition = wordLookup
+        ? GUESS_WORDS[wordLookup] || `Definition for ${sharedWord}`
+        : '';
+
+      const resultWord = {
+        ...levelWord,
+        word: sharedWord || levelWord.word,
+        clue: definition || '',
+      };
+      return resultWord;
+    }),
+    prefilledLetters: {}, // No prefilled letters in crossword mode
+  };
+
+  return { level: customLevel, errorKey: null, sourceLevelId: solution.levelId };
+}
+
+/**
+ * Whether the device takes touch input, so typing needs the on-screen keyboard
+ */
+function hasTouchSupport() {
+  if (typeof window === 'undefined') return false;
+
+  const coarsePointerQuery =
+    typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null;
+  return (
+    'ontouchstart' in window ||
+    (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+    Boolean(coarsePointerQuery?.matches)
+  );
+}
 
 /**
  * Component for solving a shared crossword puzzle (typing mode)
@@ -42,35 +157,19 @@ export default function CrosswordPuzzleScreen({
   const { solutionHash } = useParams<{ solutionHash: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [puzzleLevel, setPuzzleLevel] = useState<GameLevel | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    level: puzzleLevel,
+    errorKey,
+    sourceLevelId,
+  } = useMemo(() => buildCrosswordPuzzle(solutionHash), [solutionHash]);
   const [selectedWord, setSelectedWord] = useState<GameLevelWord | null>(null);
   const [_errorWords, setErrorWords] = useState<Set<string>>(new Set());
   const [correctWords, setCorrectWords] = useState<Set<string>>(new Set());
-  const [isComplete, setIsComplete] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
-  const [shouldUseMobileKeyboard, setShouldUseMobileKeyboard] = useState(false);
+  const [shouldUseMobileKeyboard] = useState(hasTouchSupport);
 
   useSEOMetadata(t('crossword.challenge'), t('crossword.instructions'));
-
-  // Trigger confetti when puzzle is completed
-  useConfettiOnComplete(isComplete);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const coarsePointerQuery =
-      typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null;
-    const hasTouchSupport =
-      'ontouchstart' in window ||
-      (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
-      Boolean(coarsePointerQuery?.matches);
-
-    if (hasTouchSupport) {
-      setShouldUseMobileKeyboard(true);
-    }
-  }, []);
 
   const focusMobileInput = useCallback(() => {
     if (!shouldUseMobileKeyboard) return;
@@ -94,11 +193,66 @@ export default function CrosswordPuzzleScreen({
     }
   }, [selectedWord, shouldUseMobileKeyboard, focusMobileInput]);
 
-  // Keyboard input hook - will be connected to validateWord callback below
-  const { typedLetters, setTypedLetters, currentLetterIndex, setCurrentLetterIndex } =
-    useKeyboardInput(selectedWord, puzzleLevel, (word, letters) => {
-      validateWord(word, letters);
-    });
+  // Called by the keyboard hook when a word is fully typed. The hook passes in its setters because
+  // this callback is declared before the hook returns them.
+  const validateWord = useCallback(
+    (word: GameLevelWord, letters: Record<string, string>, keyboard: KeyboardInputControls) => {
+      if (!puzzleLevel) return true;
+
+      const isCorrect = validateWordPlacement(word, letters);
+
+      if (isCorrect) {
+        // Mark word as correct
+        setCorrectWords((prev) => new Set(prev).add(word.id.toString()));
+      } else {
+        // Mark as error and clear the word (but preserve shared letters from correct words)
+        setErrorWords((prev) => new Set(prev).add(word.id.toString()));
+        setTimeout(() => {
+          keyboard.setTypedLetters((prev) => {
+            const protectedCells = getProtectedCells(puzzleLevel, correctWords, word.id);
+            const protectedLetters = getProtectedLetters(puzzleLevel, correctWords);
+            return clearIncorrectWord(word, prev, protectedCells, protectedLetters);
+          });
+          setErrorWords((prev) => {
+            const next = new Set(prev);
+            next.delete(word.id.toString());
+            return next;
+          });
+          keyboard.setCurrentLetterIndex(0);
+        }, 800);
+      }
+
+      return isCorrect;
+    },
+    [puzzleLevel, correctWords, setCorrectWords, setErrorWords],
+  );
+
+  const { typedLetters, currentLetterIndex, setCurrentLetterIndex } = useKeyboardInput(
+    selectedWord,
+    puzzleLevel,
+    validateWord,
+  );
+
+  // The puzzle is complete once every typed letter matches the solution
+  const isComplete = useMemo(
+    () =>
+      puzzleLevel !== null &&
+      puzzleLevel.words.every((word) => {
+        for (let i = 0; i < word.word.length; i++) {
+          const row = word.startRow + (word.direction === 'down' ? i : 0);
+          const col = word.startCol + (word.direction === 'across' ? i : 0);
+          const key = getCellKey(row, col);
+          const typed = typedLetters[key];
+          const expected = word.word[i];
+          if (typed !== expected) return false;
+        }
+        return true;
+      }),
+    [puzzleLevel, typedLetters],
+  );
+
+  // Trigger confetti when puzzle is completed
+  useConfettiOnComplete(isComplete);
 
   // Calculate dynamic styles based on grid size (matching GameField)
   const { cellSizeStyle, boardContainerStyle, gapStyle } = useMemo(() => {
@@ -130,123 +284,18 @@ export default function CrosswordPuzzleScreen({
     };
   }, [puzzleLevel]);
 
-  useEffect(() => {
-    if (!solutionHash) {
-      setError(t('crossword.noPuzzleData'));
-      return;
-    }
-
-    const solution = decodePuzzleSolution(solutionHash);
-    if (!solution) {
-      setError(t('crossword.invalidLink'));
-      return;
-    }
-
-    // Find the base level
-    let baseLevel = solution.levelId
-      ? LEVEL_DEFINITIONS.find((def) => def.id === solution.levelId)
-      : null;
-
-    if (!baseLevel) {
-      baseLevel = LEVEL_DEFINITIONS.find((def) => def.id === 'tutorial');
-    }
-
-    if (!baseLevel) {
-      setError(t('crossword.couldNotCreate'));
-      return;
-    }
-
-    // Validate word counts
-    const expectedAcross = baseLevel.puzzle.words.filter((w) => w.direction === 'across').length;
-    const expectedDown = baseLevel.puzzle.words.filter((w) => w.direction === 'down').length;
-
-    if (solution.across.length !== expectedAcross || solution.down.length !== expectedDown) {
-      setError(t('crossword.invalidConfig'));
-      return;
-    }
-
-    // Create crossword level with clues
-    const acrossWords = solution.across;
-    const downWords = solution.down;
-
-    // Sort words by clueNumber to match encoding order
-    const sortByClueNumber = (words: typeof baseLevel.puzzle.words) =>
-      words.sort((a, b) => {
-        const aNum = a.clueNumber ?? Number.MAX_SAFE_INTEGER;
-        const bNum = b.clueNumber ?? Number.MAX_SAFE_INTEGER;
-        if (aNum !== bNum) return aNum - bNum;
-        return a.id.toString().localeCompare(b.id.toString());
-      });
-
-    const sortedAcrossWords = sortByClueNumber(
-      baseLevel.puzzle.words.filter((w) => w.direction === 'across'),
-    );
-    const sortedDownWords = sortByClueNumber(
-      baseLevel.puzzle.words.filter((w) => w.direction === 'down'),
-    );
-
-    const customLevel: GameLevel = {
-      ...baseLevel.puzzle,
-      id: baseLevel.id, // Keep the original level ID for proper identification
-      name: `Crossword: ${baseLevel.title}`,
-      words: baseLevel.puzzle.words.map((levelWord) => {
-        const sortedWords = levelWord.direction === 'across' ? sortedAcrossWords : sortedDownWords;
-        const directionWords = levelWord.direction === 'across' ? acrossWords : downWords;
-        const directionIndex = sortedWords.indexOf(levelWord);
-
-        const sharedWord = directionWords[directionIndex];
-
-        // Validate word length matches the grid position
-        if (sharedWord && sharedWord.length !== levelWord.word.length) {
-          console.error(
-            `Word length mismatch: ${sharedWord} (${sharedWord.length}) vs ${levelWord.word} (${levelWord.word.length})`,
-          );
-        }
-
-        const wordLookup = sharedWord ? sharedWord.toLowerCase() : '';
-        const definition = wordLookup
-          ? GUESS_WORDS[wordLookup] || `Definition for ${sharedWord}`
-          : '';
-
-        const resultWord = {
-          ...levelWord,
-          word: sharedWord || levelWord.word,
-          clue: definition || '',
-        };
-        return resultWord;
-      }),
-      prefilledLetters: {}, // No prefilled letters in crossword mode
-    };
-
-    setPuzzleLevel(customLevel);
-
-    // Track that user viewed this shared crossword
-    trackCrosswordView(solution.levelId || 'unknown');
-  }, [solutionHash, t]);
-
-  // Check completion
+  // Track that user viewed this shared crossword
   useEffect(() => {
     if (!puzzleLevel) return;
+    trackCrosswordView(sourceLevelId || 'unknown');
+  }, [puzzleLevel, sourceLevelId]);
 
-    const allCorrect = puzzleLevel.words.every((word) => {
-      for (let i = 0; i < word.word.length; i++) {
-        const row = word.startRow + (word.direction === 'down' ? i : 0);
-        const col = word.startCol + (word.direction === 'across' ? i : 0);
-        const key = getCellKey(row, col);
-        const typed = typedLetters[key];
-        const expected = word.word[i];
-        if (typed !== expected) return false;
-      }
-      return true;
-    });
-
-    if (allCorrect && !isComplete && puzzleLevel) {
-      // Track completion
+  // Track completion
+  useEffect(() => {
+    if (isComplete && puzzleLevel) {
       trackCrosswordComplete(puzzleLevel.id);
     }
-
-    setIsComplete(allCorrect);
-  }, [typedLetters, puzzleLevel, isComplete]);
+  }, [isComplete, puzzleLevel]);
 
   const handleCellClick = useCallback(
     (row: number, col: number) => {
@@ -290,47 +339,6 @@ export default function CrosswordPuzzleScreen({
     [puzzleLevel, selectedWord, setCurrentLetterIndex, focusMobileInput],
   );
 
-  const validateWord = useCallback(
-    (word: GameLevelWord, lettersToValidate?: Record<string, string>) => {
-      if (!puzzleLevel) return true;
-
-      const letters = lettersToValidate || typedLetters;
-      const isCorrect = validateWordPlacement(word, letters);
-
-      if (isCorrect) {
-        // Mark word as correct
-        setCorrectWords((prev) => new Set(prev).add(word.id.toString()));
-      } else {
-        // Mark as error and clear the word (but preserve shared letters from correct words)
-        setErrorWords((prev) => new Set(prev).add(word.id.toString()));
-        setTimeout(() => {
-          setTypedLetters((prev) => {
-            const protectedCells = getProtectedCells(puzzleLevel, correctWords, word.id);
-            const protectedLetters = getProtectedLetters(puzzleLevel, correctWords);
-            return clearIncorrectWord(word, prev, protectedCells, protectedLetters);
-          });
-          setErrorWords((prev) => {
-            const next = new Set(prev);
-            next.delete(word.id.toString());
-            return next;
-          });
-          setCurrentLetterIndex(0);
-        }, 800);
-      }
-
-      return isCorrect;
-    },
-    [
-      puzzleLevel,
-      typedLetters,
-      correctWords,
-      setCorrectWords,
-      setErrorWords,
-      setCurrentLetterIndex,
-      setTypedLetters,
-    ],
-  );
-
   const handleExit = () => {
     navigate('/');
   };
@@ -350,12 +358,12 @@ export default function CrosswordPuzzleScreen({
     </div>
   );
 
-  if (error) {
+  if (!puzzleLevel) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f6f5f0] px-4">
         <div className="max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center shadow-lg">
           <h2 className="mb-4 text-2xl font-bold text-red-600">{t('crossword.error')}</h2>
-          <p className="mb-6 text-gray-700">{error}</p>
+          <p className="mb-6 text-gray-700">{t(errorKey)}</p>
           <button
             onClick={handleExit}
             className="rounded-full bg-[#1a1a1b] px-6 py-2 text-white transition hover:bg-black"
@@ -363,14 +371,6 @@ export default function CrosswordPuzzleScreen({
             {t('crossword.returnHome')}
           </button>
         </div>
-      </div>
-    );
-  }
-
-  if (!puzzleLevel) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f5f0]">
-        <div className="text-lg text-gray-600">{t('crossword.loadingPuzzle')}</div>
       </div>
     );
   }

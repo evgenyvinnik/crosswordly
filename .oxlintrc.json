@@ -58,8 +58,8 @@
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
-    "react/set-state-in-effect": "warn",
-    "react/immutability": "warn",
+    "react/set-state-in-effect": "error",
+    "react/immutability": "error",
 
     "jsx-a11y/anchor-is-valid": "warn",
     "jsx-a11y/prefer-tag-over-role": "off",

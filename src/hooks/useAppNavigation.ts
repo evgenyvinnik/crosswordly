@@ -61,20 +61,21 @@ export const useAppNavigation = ({
     }
   }, [hasSplashExited, homeShowsLevels, location, currentLang, navigate]);
 
-  // Handle URL-based level selection and routing. This also runs while the splash is showing so the
-  // right screen is ready to reveal. Browser back/forward changes don't animate: React renders
-  // popstate updates synchronously, never as view transitions.
-  useEffect(() => {
+  // Sync the screen during render so a deep link is ready when the splash exits.
+  const routeKey = `${location}|${levelId ?? ''}|${homeShowsLevels}`;
+  const [syncedRouteKey, setSyncedRouteKey] = useState<string | null>(null);
+  const [syncedBaseLevels, setSyncedBaseLevels] = useState(baseLevels);
+  if (routeKey !== syncedRouteKey || baseLevels !== syncedBaseLevels) {
+    setSyncedRouteKey(routeKey);
+    setSyncedBaseLevels(baseLevels);
+
     // Check if we're on the levels route
     const isLevelsRoute = location.includes('/levels');
 
     if (isLevelsRoute) {
       setActiveScreen('levels');
       setSelectedLevel(null);
-      return;
-    }
-
-    if (levelId) {
+    } else if (levelId) {
       const level = baseLevels.find((l) => l.id === levelId);
       if (level) {
         if (levelId === 'tutorial') {
@@ -94,7 +95,7 @@ export const useAppNavigation = ({
         setActiveScreen('tutorial');
       }
     }
-  }, [levelId, baseLevels, location, homeShowsLevels]);
+  }
 
   /**
    * Shows a screen in response to a player action. A screen change runs as a transition tagged
