@@ -74,12 +74,11 @@ for (const [density, factor] of Object.entries(DENSITIES)) {
   await sharp(legacyRound).resize(legacySize).toFile(resolve(dir, 'ic_launcher_round.png'));
 }
 
-// Google Play's listing icon: 512x512, opaque, full square (Play rounds the corners itself)
+// Google Play requires a 512px RGBA PNG. The artwork fills the square before Play masks it.
 await mkdir(playStore, { recursive: true });
 await sharp(Buffer.from(iconSvg))
   .resize(512, 512)
-  .flatten({ background: BACKGROUND })
-  .removeAlpha()
+  .ensureAlpha()
   .png()
   .toFile(resolve(playStore, 'icon-512.png'));
 
