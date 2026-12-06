@@ -11,3 +11,4 @@ yarn.lock
 macos/Crosswordly/public
 macos/build
 *.xcassets
+submissions/**/*.xcarchive

@@ -1,0 +1,9 @@
+A row needs a word. So does the column that crosses it. Which pair from the word bank shares the right letter?
+
+In Crosswordly, you start with the words and work out where they fit. Tap a word and then a row or column, or press and hold to drag it into place. If a letter clashes, the word bounces back and the grid shows you where to try again.
+
+Start with two crossing words in the guided tutorial. Work your way through 87 puzzles, up to eight interlocking words on a single board. Read definitions as you play and track your progress by puzzle size.
+
+Once you solve a grid, share it as a playable crossword. Your friend gets the definitions as clues and can solve it in a browser. You can also share an image of your finished grid.
+
+Play offline on Android phones and tablets. Every puzzle uses English words, and the menus come in 12 languages. There are no ads, accounts or in-app purchases.

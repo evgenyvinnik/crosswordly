@@ -10,7 +10,7 @@
     "browser": true,
     "node": true
   },
-  "ignorePatterns": ["dist", "build", "coverage", "ios", "android"],
+  "ignorePatterns": ["dist", "build", "coverage", "ios", "android", "submissions/**/*.xcarchive"],
   "rules": {
     "no-case-declarations": "error",
     "no-empty": "error",

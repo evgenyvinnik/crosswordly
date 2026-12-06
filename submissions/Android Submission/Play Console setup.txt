@@ -1,0 +1,51 @@
+Crosswordly · Google Play Console setup
+
+Prepared release
+Signed Android App Bundle for upload — Crosswordly-261129001.aab
+Application ID — ca.crosswordly.app
+Version — 1.0.261129.1 (261129001)
+Supported Android versions — Android 7.0 and later (minimum API 24, target API 36)
+Source — local release/play-submission branch at bcd565695bc804f1253e44028e2714412cb49f4e
+Baseline — main at 0959c71b5924d79de4776476a5ffb8e6e1160ad4
+SHA-256 of the signed bundle — 12299a404b0ba937e844d8c134c9c3cccdb7fe8ba70900001aa3da8277002441
+
+First Play upload
+Create an internal testing release for ca.crosswordly.app, enroll in Play App Signing, and upload Crosswordly-261129001.aab. Keep the same upload key for future releases.
+
+Upload key and recovery
+Private keystore — ~/.android/crosswordly-upload/crosswordly-upload.p12
+Keystore format — PKCS12
+Key alias — upload
+Password — saved in macOS Keychain under “Crosswordly Google Play upload”, account “upload”. Back up the keystore and its password securely for future releases.
+Public upload certificate — Crosswordly-upload-certificate.pem
+Upload certificate SHA-256 — B6:F9:F9:52:A2:79:6C:2B:E1:EB:26:04:A9:21:AA:F0:AD:44:82:0C:7E:65:7E:DE:FD:46:23:02:E2:CC:D3:8E
+Certificate validity ends April 23, 2054 (UTC).
+
+Verification
+The final release build, TypeScript check and Android unit test completed successfully. Android release lint reported zero errors and nine warnings about resources and launcher icons. Bundletool validated the AAB and generated a universal APK. The packaged web assets matched the production build byte for byte. The bundle contains no native .so libraries.
+An Android 17 (API 37) emulator installed the bundle-derived APK and cold-launched the game in airplane mode. START and GAMER solved the tutorial. Share opened the native link chooser with a playable crossword URL. Download opened the native image chooser with a preview. Android Back returned from a puzzle to the level list and closed the statistics dialog. After a cold relaunch, statistics still showed one puzzle solved.
+The emulator installation used a test-signed APK generated from the prepared release. After upload signing, strict JAR signature verification passed for alias upload. The certificate embedded in the signed AAB matches the exported public certificate. Every entry from the tested unsigned bundle has identical contents in the signed AAB, and bundletool validated the signed file.
+
+Store listing
+Use the English (United States) text and artwork in the Store listing folder.
+Phone images 01–04 are the project’s existing Play marketing images, composed from cropped iPhone game captures. Phone image 05 and all four tablet images are Android emulator captures.
+The project specifies a free game in the Word category.
+Public support website — https://crosswordly.ca/support.html
+Public privacy policy — https://crosswordly.ca/privacy.html
+Enter the developer's monitored public support email. The support page currently directs questions to GitHub Issues.
+
+App content answers for this Android build
+• App access — all features are available without sign-in, a purchase, or reviewer credentials.
+• Ads — no ads.
+• Data safety — the app does not collect or share user data. The puzzles, dictionary and fonts ship in the app. Native analytics are disabled. Sharing opens the Android chooser and the player selects the destination.
+• Content rating — a single-player word puzzle with English words and definitions. There is no player chat, gambling, location sharing, or in-app purchasing. Complete the IARC questionnaire in the publishing account to obtain the rating.
+• Target audience — select the age groups the developer actually intends to reach. Confirm countries and distribution settings in the account.
+
+Release
+Use an internal test release to install the Play-delivered build and check the pre-launch report before rollout. For personal developer accounts created after November 13, 2023, production access requires a closed test with at least 12 testers continuously opted in for 14 days, followed by an application for access.
+
+Google Play references
+https://support.google.com/googleplay/android-developer/answer/9859152
+https://support.google.com/googleplay/android-developer/answer/11926878
+https://support.google.com/googleplay/android-developer/answer/9866151
+https://support.google.com/googleplay/android-developer/answer/14151465

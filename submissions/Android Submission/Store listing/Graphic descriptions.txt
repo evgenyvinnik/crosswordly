@@ -1,0 +1,14 @@
+Phone screenshots
+
+01 · Apex Peak with ALIKE down and IRATE across, sharing the letter I above the word bank.
+02 · Celestial Column with three five-letter words crossing on a partly filled board.
+03 · The five-word puzzle shelf shows six different grid shapes and a completed puzzle.
+04 · The level completion dialog shows the finished crossword, clues and sharing controls.
+05 · The tutorial starts with a green A at the crossing of two words and a bank of five-letter words to choose from.
+
+Tablet screenshots
+
+01 · Pivot Point places the puzzle between two word banks, with across and down clues below.
+02 · The puzzle library shows the completed tutorial and a shelf of two-word puzzles.
+03 · START crosses GAMER in the solved tutorial, with definitions below and buttons to share the puzzle.
+04 · Statistics show one puzzle played and solved, with progress grouped by word count.
