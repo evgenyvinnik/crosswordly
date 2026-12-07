@@ -40,3 +40,8 @@ playwright/.cache/
 # Misc
 *.log
 .cache/
+
+# Local Apple signing and distribution artifacts
+*.xcarchive/
+*.mobileprovision
+*.provisionprofile
